@@ -421,7 +421,7 @@ footer{margin:20px 0;color:#9a8d80;font-size:12px}
 @media print{.tour-boton,.tour-velo,.tour-recuadro,.tour-tooltip{display:none!important}}
 @media (prefers-reduced-motion:reduce){.tour-recuadro{transition:none}}
 </style>
-<script defer src="https://stats.kavanasystems.com/a.js" data-website-id="b383f20b-3b25-44e4-ae8d-582023687322" data-exclude-search="false"></script>
+<script defer src="https://stats.kavanasystems.com/a.js" data-website-id="b383f20b-3b25-44e4-ae8d-582023687322" data-exclude-search="false" data-domains="kavanasystems.com,www.kavanasystems.com,manufacturing.kavanasystems.com,www.manufacturing.kavanasystems.com,steelworks.kavanasystems.com,calculadora.kavanasystems.com,easyexcel.kavanasystems.com,warehouse.kavanasystems.com,odoocrm.kavanasystems.com,informe.kavanasystems.com,muebles.kavanasystems.com"></script>
 </head><body>
 <div class="banner">Laboratorio de demostración — Muebles del Hogar S.L. (base furniture_db)</div>
 <main><h1>Panel del día</h1><div class="sub" id="estado">Cargando...</div>
