@@ -125,7 +125,8 @@ def test_los_modelos_por_defecto_son_gratuitos(asistente, monkeypatch):
 
 def test_un_modelo_de_pago_configurado_se_descarta(asistente, monkeypatch):
     monkeypatch.setenv("MUEBLES_LLM_MODEL", "openai/gpt-4o-mini, a/b:free")
-    assert asistente.modelos() == ["a/b:free"]
+    lista = asistente.modelos()
+    assert lista[0] == "a/b:free" and all(m.endswith(":free") for m in lista)
 
 
 def test_si_el_primer_modelo_falla_se_prueba_el_siguiente(asistente, monkeypatch):
@@ -146,3 +147,9 @@ def test_si_el_primer_modelo_falla_se_prueba_el_siguiente(asistente, monkeypatch
     monkeypatch.setattr(asistente.urllib.request, "urlopen", falso)
     texto, origen = asistente._redactar("pregunta", [{"fichero": "f", "linea": 1, "texto": "t"}])
     assert (texto, origen) == ("ok", "modelo") and usados == ["uno:free", "dos:free"]
+
+
+def test_con_modelos_retirados_configurados_queda_un_respaldo_vivo(asistente, monkeypatch):
+    """T-214: el entorno del VPS tenía solo modelos retirados y el chat no respondía."""
+    monkeypatch.setenv("MUEBLES_LLM_MODEL", "cohere/north-mini-code:free,google/gemma-4-31b-it:free")
+    assert "nvidia/nemotron-3.5-lightning:free" in asistente.modelos()

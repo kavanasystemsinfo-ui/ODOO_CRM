@@ -49,18 +49,19 @@ URL_MODELO = "https://openrouter.ai/api/v1/chat/completions"
 # costar dinero. Los gratuitos se saturan a menudo, así que hay una lista de respaldo:
 # se prueba cada uno en orden. `MUEBLES_LLM_MODEL` admite varios separados por comas.
 MODELOS_GRATIS = (
-    "cohere/north-mini-code:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "google/gemma-4-31b-it:free",
-    "google/gemma-4-26b-a4b-it:free",
 )
-MAX_MODELOS_POR_PREGUNTA = 3
+MAX_MODELOS_POR_PREGUNTA = 5
 TIEMPO_POR_MODELO = 20
 
 
 def modelos() -> list[str]:
     """Modelos a probar, en orden. Un modelo de pago configurado se rechaza."""
     texto = os.environ.get("MUEBLES_LLM_MODEL", "")
-    lista = [m.strip() for m in texto.split(",") if m.strip()] or list(MODELOS_GRATIS)
+    # Los de por defecto van detrás de los configurados: si OpenRouter retira uno, queda respaldo.
+    lista = list(dict.fromkeys([m.strip() for m in texto.split(",") if m.strip()] + list(MODELOS_GRATIS)))
     return [m for m in lista if m.endswith(":free")][:MAX_MODELOS_POR_PREGUNTA]
 
 
@@ -287,7 +288,7 @@ def _redactar(pregunta: str, fragmentos: list[dict]) -> tuple[str, str]:
         {"role": "user", "content": f"Fragmentos del repositorio:\n\n{contexto}\n\nPregunta: {pregunta}"},
     ]
     for modelo in modelos():
-        cuerpo = json.dumps({"model": modelo, "temperature": 0.2, "max_tokens": 400,
+        cuerpo = json.dumps({"model": modelo, "temperature": 0.2, "max_tokens": 900, "reasoning": {"enabled": False},
                              "messages": mensajes}).encode("utf-8")
         peticion = urllib.request.Request(
             URL_MODELO, data=cuerpo,
