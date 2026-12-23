@@ -334,7 +334,7 @@ python3 panel/demo_restaurar_muebles.py --verificar   <span class="ok"># 14 recu
   <p class="intro">Responde solo con lo que hay en el repositorio: README, decisiones, panel, scripts y pruebas. Si la respuesta no está ahí, lo dice en lugar de inventarla.</p>
   <div class="chat">
     <div class="chat-log" id="chat-log">
-      <div class="chat-msg bot">Hola. Soy el asistente técnico del laboratorio Odoo 17. Pregúntame por el catálogo, el almacén, el panel, las pruebas o cómo está montado.</div>
+      <div class="chat-msg bot">Hola. Toca una pregunta o escribe la tuya.</div>
     </div>
     <form class="chat-form" id="chat-form">
       <label class="sr" for="chat-input">Tu pregunta</label>
@@ -342,10 +342,10 @@ python3 panel/demo_restaurar_muebles.py --verificar   <span class="ok"># 14 recu
       <button class="boton" type="submit" id="chat-enviar">Preguntar</button>
     </form>
     <div class="chat-sugerencias">
-      <button type="button" class="chip" data-pregunta="¿Cómo se comprueba que el almacén cuadra con el libro?">¿Cómo se comprueba el almacén?</button>
-      <button type="button" class="chip" data-pregunta="¿Qué pruebas tiene el proyecto y dónde se ejecutan?">¿Qué pruebas tiene?</button>
-      <button type="button" class="chip" data-pregunta="¿Cómo está montado el laboratorio y qué contenedores usa?">¿Cómo está montado?</button>
-      <button type="button" class="chip" data-pregunta="¿Qué hace el panel del día y de dónde saca las cifras?">¿Qué hace el panel?</button>
+      <button type="button" class="chip" data-pregunta="¿Qué es este laboratorio?">¿Qué es este laboratorio?</button>
+      <button type="button" class="chip" data-pregunta="¿Qué puedo tocar?">¿Qué puedo tocar?</button>
+      <button type="button" class="chip" data-pregunta="¿Cómo sabes que las cifras cuadran?">¿Cómo sabes que las cifras cuadran?</button>
+      <button type="button" class="chip" data-pregunta="¿Qué hizo Jorge?">¿Qué hizo Jorge?</button>
     </div>
     <p class="nota" id="chat-fuentes">El asistente cita de qué fichero del <a href="https://github.com/kavanasystemsinfo-ui/ODOO_CRM" target="_blank" rel="noopener">repositorio</a> saca cada respuesta.</p>
   </div>
@@ -367,9 +367,22 @@ python3 panel/demo_restaurar_muebles.py --verificar   <span class="ok"># 14 recu
       return div;
     }
 
+    // T-215: estas respuestas están escritas de antemano y no llaman a la API.
+    var FIJAS = {
+ "¿Qué es este laboratorio?": "Una empresa de muebles inventada montada sobre Odoo 20: clientes, ventas, compras, almacén, tienda, un módulo propio y un panel que resume el día. Es una demostración, no una implantación en una empresa real.",
+ "¿Qué puedo tocar?": "La demo pública se ve entera pero no se puede modificar. Si quieres vender, comprar o facturar de verdad, pide una copia de prueba: es privada, dura una hora y no afecta a la demo.",
+ "¿Cómo sabes que las cifras cuadran?": "Hay pruebas automáticas que se ejecutan en cada cambio: levantan Odoo, comparan lo que enseña el panel con lo que hay en la base de datos y comprueban que el panel no puede escribir.",
+ "¿Qué hizo Jorge?": "Jorge decidió qué debía tener el laboratorio y dirigió su montaje con IA, que escribió el código, para estudiar un ERP por dentro. No se presenta como programador."
+};
+
     function preguntar(pregunta) {
       if (!pregunta || pregunta.length < 4) return;
       burbuja(pregunta, 'user');
+      if (FIJAS.hasOwnProperty(pregunta)) {
+        burbuja(FIJAS[pregunta], 'bot');
+        input.value = '';
+        return;
+      }
       var esperando = burbuja('Buscando en el repositorio...', 'bot pensando');
       boton.disabled = true;
       fetch(API, {
