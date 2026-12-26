@@ -167,7 +167,9 @@ def frase_evolucion(nombre: str, hoy: int, ayer: int, semana: int) -> str:
     partes = []
     if hoy == ayer == semana:
         return f"{nombre}: sin cambios frente a ayer ni a la semana pasada."
-    if hoy != ayer:
+    if hoy == ayer:
+        partes.append(f"{n(hoy)} hoy, igual que ayer")
+    else:
         diferencia = hoy - ayer
         verbo = "sube" if diferencia > 0 else "baja"
         partes.append(f"{verbo} {n(abs(diferencia))} frente a ayer"

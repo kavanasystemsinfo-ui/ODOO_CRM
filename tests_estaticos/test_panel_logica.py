@@ -139,6 +139,12 @@ def test_frase_de_evolucion_baja(panel):
     assert "13" in frase  # -13 frente a ayer
 
 
+def test_frase_de_evolucion_igual_que_ayer_dice_la_cifra_de_hoy(panel):
+    frase = panel.frase_evolucion("entregas hechas", 2, 2, 9)
+    assert frase == ("entregas hechas: 2 hoy, igual que ayer, "
+                     "frente a los 9 de los últimos 7 días.")
+
+
 def test_frase_de_evolucion_con_cero_como_referencia(panel):
     """De 0 a N es apertura, no crecimiento porcentual: se dice sin porcentaje."""
     frase = panel.frase_evolucion("entregas", 3, 0, 0)
