@@ -156,6 +156,27 @@ def test_la_mejor_oportunidad_es_la_que_puntua_el_modulo(cliente):
     assert "x_score_kavana" in campos, "el score se lee del módulo, no se recalcula"
 
 
+@pytest.mark.parametrize("cerrada", [{"stage_id.is_won": True}, {"active": False}],
+                         ids=["ganada", "perdida"])
+def test_la_mejor_oportunidad_no_esta_ya_cerrada(cliente, cerrada):
+    """A una ganada o perdida no se le propone siguiente acción comercial."""
+    abierta = {"type": "opportunity", "active": True, "stage_id.is_won": False}
+    leads = [
+        {**abierta, **cerrada, "id": 1, "name": "Comedor", "x_score_kavana": 85},
+        {**abierta, "id": 2, "name": "Hotel", "x_score_kavana": 60},
+    ]
+
+    def buscar(parametros):
+        dominio = parametros["domain"]
+        # Como Odoo: sin condición sobre active, las archivadas no salen.
+        if not any(campo == "active" for campo, _, _ in dominio):
+            dominio = [*dominio, ("active", "=", True)]
+        return [f for f in leads if all(f[campo] == valor for campo, _, valor in dominio)]
+
+    cliente.usar(OdooFalso({("crm.lead", "search_read"): buscar}))
+    assert cliente.mejor_oportunidad()["nombre"] == "Hotel"
+
+
 def test_el_transporte_habla_json2_con_bearer(cliente, monkeypatch):
     capturado = {}
 

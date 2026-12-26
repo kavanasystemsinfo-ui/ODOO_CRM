@@ -422,9 +422,14 @@ CAMPOS_SENALES = {
 
 
 def oportunidades_crm() -> list[dict]:
-    """Leads y oportunidades activos con el score y las señales del módulo."""
+    """Oportunidades abiertas con el score y las señales del módulo.
+
+    Las ganadas quedan fuera por el filtro; las perdidas, porque Odoo las
+    archiva y no devuelve registros archivados.
+    """
     campos = ["name", "x_score_kavana", "x_prioridad_sugerida", *CAMPOS_SENALES.values()]
-    return _buscar("crm.lead", [("type", "=", "opportunity")], campos)
+    dominio = [("type", "=", "opportunity"), ("stage_id.is_won", "=", False)]
+    return _buscar("crm.lead", dominio, campos)
 
 
 def mejor_oportunidad() -> dict | None:
